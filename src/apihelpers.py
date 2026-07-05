@@ -43,20 +43,41 @@ class ApiHelpers:
 
     @staticmethod
     def __get_price_common(ticker: str, date: datetime, field: str) -> float:
-        return yf.download(ticker, start=date, period="1d", progress=False)[field][0]
+        # Returns the price on the given date, falling back to the most recent trading day before it
+        # (e.g. for weekends and holidays), matching the behavior of older yfinance versions.
+        # auto_adjust=False keeps the raw (unadjusted) prices that older yfinance versions returned by default.
+        data = yf.download(
+            ticker,
+            start=date - datetime.timedelta(days=7),
+            end=date + datetime.timedelta(days=1),
+            progress=False,
+            auto_adjust=False)
+        values = data[field]
+        if isinstance(values, pd.DataFrame):  # Newer yfinance returns multi-indexed (field, ticker) columns.
+            values = values.iloc[:, 0]
+        return float(values.iloc[-1])
 
     @staticmethod
     def __extract_number_from_series(series, date):
-        data_frame = pd.DataFrame({'date': series.index, 'value': series.values})
+        data_frame = pd.DataFrame({'date': ApiHelpers.__normalize_dates(series.index), 'value': series.values})
         series_value = data_frame.loc[(data_frame['date'] == date.__str__())]['value']
 
         if series_value.size == 0:
             return 0
-        return float(series_value)
+        return float(series_value.iloc[0])
 
     @staticmethod
     def __extract_number_from_series_with_conditional_range(series, start_date, end_date):
-        data_frame = pd.DataFrame({'date': series.index, 'value': series.values})
+        data_frame = pd.DataFrame({'date': ApiHelpers.__normalize_dates(series.index), 'value': series.values})
         mask = (data_frame['date'] >= start_date.__str__()) & (data_frame['date'] <= end_date.__str__())
         data_frame = data_frame.loc[mask]['value']
         return float(sum(data_frame))
+
+    @staticmethod
+    def __normalize_dates(index):
+        # Newer yfinance returns tz-aware timestamps (e.g. 09:30 America/New_York); strip both so
+        # comparisons against plain date strings keep working.
+        index = pd.to_datetime(index)
+        if index.tz is not None:
+            index = index.tz_localize(None)
+        return index.normalize()
