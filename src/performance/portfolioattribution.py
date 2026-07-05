@@ -80,7 +80,7 @@ class PortfolioAttribution:
     def get_total_attribution(self):
         total_attributions = np.array([])
         for asset_attribution in self.asset_attributions:
-            total_attribution = asset_attribution.get_interaction() + \
+            total_attribution = asset_attribution.get_allocation(self.benchmark_total_return) + \
                                 asset_attribution.get_selection() + \
                                 asset_attribution.get_interaction()
             total_attributions = np.append(total_attributions, total_attribution)
