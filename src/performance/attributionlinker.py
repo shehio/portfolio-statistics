@@ -5,9 +5,9 @@ class AttributionLinker:
 
     @staticmethod  # A property could be allocation, selection, or interaction.
     def link_attributions(
-            benchmark_returns: np.array(),
-            portfolio_returns: np.array(),
-            portfolio_attributions: np.array()):
+            benchmark_returns: np.ndarray,
+            portfolio_returns: np.ndarray,
+            portfolio_attributions: np.ndarray):
 
         assert len(benchmark_returns) == len(portfolio_returns)
         assert len(benchmark_returns) == len(portfolio_attributions)

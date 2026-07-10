@@ -106,4 +106,4 @@ class IoHelpers:
             file_name,
             index_col='Date',
             parse_dates=['Date'],
-            date_parser=lambda date: datetime.datetime.strptime(date, "%m/%d/%Y"))
+            date_format="%m/%d/%Y")
