@@ -5,3 +5,10 @@ __pycache__/
 .tox/
 env/
 .venv*/
+
+# Licensed index data — see assignments/statements/README.md.
+# FTSE Russell constituents/values, CUSIP, ISIN, SEDOL and IBES fields are
+# redistributable only under licence. Keep these local.
+assignments/statements/H-R*.csv
+assignments/statements/S-R*.csv
+assignments/statements/valueshist_*.csv
