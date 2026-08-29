@@ -105,6 +105,15 @@ def get_returns_per_sector(_money_by_sector1: dict, _money_by_sector2: dict):
         _money_by_sector2.keys()))
 
 
+# Transactions and cash flows are treated as happening at the end of the week, so the week's return
+# comes from the holdings held at the start of the week, valued at both ends of it. Valuing the end
+# of week holdings instead folds the week's trades and deposits into the return.
+def get_returns_per_sector_for_week(_sectors1: dict, _holdings1: dict, _date1: datetime, _date2: datetime):
+    return get_returns_per_sector(
+        get_money_by_sector(_sectors1, _holdings1, _date1),
+        get_money_by_sector(_sectors1, _holdings1, _date2))
+
+
 def get_weight_by_sector(_money_by_sector: dict):
     portfolio_value = sum(_money_by_sector.values())
     return dict(map(lambda entry: (entry[0], entry[1] / portfolio_value), _money_by_sector.items()))
@@ -118,39 +127,39 @@ def iteration_setup(iteration_number):
     return _date1, _date2, _holdings1, _holdings2
 
 
-sectors_map = IoHelpers.get_sector_dict_from_russel_holdings()
-holdings_files = [
-    'H-yassers-2020-03-27.csv',
-    'H-yassers-2020-04-03.csv',
-    'H-yassers-2020-04-09.csv',
-    'H-yassers-2020-04-17.csv',
-    'H-yassers-2020-04-24.csv']
+if __name__ == "__main__":
+    sectors_map = IoHelpers.get_sector_dict_from_russel_holdings()
+    holdings_files = [
+        'H-yassers-2020-03-27.csv',
+        'H-yassers-2020-04-03.csv',
+        'H-yassers-2020-04-09.csv',
+        'H-yassers-2020-04-17.csv',
+        'H-yassers-2020-04-24.csv']
 
-dates = [
-    datetime.date(2020, 3, 27),
-    datetime.date(2020, 4, 3),
-    datetime.date(2020, 4, 9),
-    datetime.date(2020, 4, 17),
-    datetime.date(2020, 4, 24)
-]
+    dates = [
+        datetime.date(2020, 3, 27),
+        datetime.date(2020, 4, 3),
+        datetime.date(2020, 4, 9),
+        datetime.date(2020, 4, 17),
+        datetime.date(2020, 4, 24)
+    ]
 
-returns_per_sectors_list = np.array([], dtype=dict)
-weights_per_sectors_list = np.array([], dtype=dict)
+    returns_per_sectors_list = np.array([], dtype=dict)
+    weights_per_sectors_list = np.array([], dtype=dict)
 
-for i in range(0, len(dates) - 1):
-    date1, date2, holdings1, holdings2 = iteration_setup(i)
-    sectors1 = get_sectors_from_holdings(holdings1, sectors_map)
-    sectors2 = get_sectors_from_holdings(holdings2, sectors_map)
-    money_by_sector1 = get_money_by_sector(sectors1, holdings1, date1)
-    money_by_sector2 = get_money_by_sector(sectors2, holdings2, date2)
+    for i in range(0, len(dates) - 1):
+        date1, date2, holdings1, holdings2 = iteration_setup(i)
+        sectors1 = get_sectors_from_holdings(holdings1, sectors_map)
+        sectors2 = get_sectors_from_holdings(holdings2, sectors_map)
+        money_by_sector2 = get_money_by_sector(sectors2, holdings2, date2)
 
-    returns_per_sectors_list = np.append(
-        returns_per_sectors_list,
-        get_returns_per_sector(money_by_sector1, money_by_sector2))
+        returns_per_sectors_list = np.append(
+            returns_per_sectors_list,
+            get_returns_per_sector_for_week(sectors1, holdings1, date1, date2))
 
-    weights_per_sectors_list = np.append(
-        weights_per_sectors_list,
-        get_weight_by_sector(money_by_sector2))
+        weights_per_sectors_list = np.append(
+            weights_per_sectors_list,
+            get_weight_by_sector(money_by_sector2))
 
-dates.pop(0)
-IoHelpers.write_s_file(dates, weights_per_sectors_list, returns_per_sectors_list)
+    dates.pop(0)
+    IoHelpers.write_s_file(dates, weights_per_sectors_list, returns_per_sectors_list)
