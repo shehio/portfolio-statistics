@@ -3,10 +3,10 @@ import os
 import numpy as np
 import pandas as pd
 
-from src.iohelpers import IoHelpers
+from src.iohelpers import IoHelpers, STATEMENTS_DIR
 
 column_of_interest = 'Value_With_Dividends__USD_'
-russel_file = './../statements/valueshist_US3000_all.csv'
+russel_file = STATEMENTS_DIR / 'valueshist_US3000_all.csv'
 
 # 4. The Russell 3000 index represents approximately 98% of the market capitalization of U.S. common stocks.
 # Historical values of the Russell 3000 index are available at:

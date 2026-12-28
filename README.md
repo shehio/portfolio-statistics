@@ -24,12 +24,20 @@ pip install -r requirements.txt
 ## Running the tests
 
 ```bash
-python -m pytest tests/
+python -m pytest tests/ -m "not network"
 ```
 
-Note: `tests/test_apihelpers.py` hits the live Yahoo Finance API.
+Drop `-m "not network"` to include `tests/test_apihelpers.py`, which needs the live Yahoo Finance API.
+
+## Running the assignments
+
+```bash
+PYTHONPATH=. python assignments/assignment3.py
+```
+
+The scripts read the 2020 files in `assignments/statements/` and `assignments/pkls/`, and write to `assignments/output/`, which git ignores. Scripts that price the whole portfolio stop with an error today, because Yahoo no longer has prices for some of its 2020 tickers.
 
 ## Caveats
 
 - Historical price lookups use unadjusted closes (`auto_adjust=False`) to match the values used when the assignments were written.
-- The assignment scripts reference the CSV statements under `assignments/statements/` by relative path, so they are sensitive to the working directory they are run from.
+- The 15 May and 22 May 2020 statements and pickles came from the code before its 2026 fix, which counted Apple's 8 May dividend ($303.40) in two weeks.

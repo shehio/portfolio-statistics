@@ -197,8 +197,8 @@ Helpers.myprint(['Q6',
 
 
 # Saving data
-collection = np.array([income_returns, price_returns, total_returns, new_portfolio,
-                       portfolio_values, transaction_costs, weekly_fees, dividends_collection])
+collection = [income_returns, price_returns, total_returns, new_portfolio,
+              portfolio_values, transaction_costs, weekly_fees, dividends_collection]
 Helpers.save_to_pickle(collection, 'pkls/a3.pkl')
 
 

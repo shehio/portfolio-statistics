@@ -1,5 +1,6 @@
 from src.apihelpers import ApiHelpers
 from src.currency import Currency
+from src.iohelpers import ASSIGNMENTS_DIR, IoHelpers
 from src.portfolio import Portfolio
 from src.portfoliohelpers import PortfolioHelpers
 from src.security import Security
@@ -108,7 +109,7 @@ class Helpers:
 
     @staticmethod
     def load_vars_from_pickle(file):
-        pkl_file = open(file, 'rb')
+        pkl_file = open(ASSIGNMENTS_DIR / file, 'rb')
 
         income_returns = pickle.load(pkl_file)
         price_returns = pickle.load(pkl_file)
@@ -130,7 +131,7 @@ class Helpers:
     @staticmethod
     def save_to_pickle(collection, file):
 
-        output = open(file, 'wb')
+        output = IoHelpers.open_output(file, 'wb')
 
         for var in collection:
             pickle.dump(var, output)

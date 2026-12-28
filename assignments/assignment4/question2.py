@@ -1,6 +1,6 @@
 from src.apihelpers import ApiHelpers
 from src.sector import Sector
-from src.iohelpers import IoHelpers
+from src.iohelpers import IoHelpers, STATEMENTS_DIR
 
 import datetime
 import numpy as np
@@ -95,7 +95,7 @@ def get_money_by_sector(_holdings_by_sectors, _holdings_map: dict, _date: dateti
 
 
 def read_holdings(file_name):
-    return IoHelpers.get_securities_from_holdings_file(f'./../statements/{file_name}')
+    return IoHelpers.get_securities_from_holdings_file(STATEMENTS_DIR / 'holdings' / file_name)
 
 
 # For now, assume that the keys for both dictionaries are identical.

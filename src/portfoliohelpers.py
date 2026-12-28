@@ -23,19 +23,19 @@ class PortfolioHelpers:
 
     @staticmethod  # Assume all cash is of the same currency for now. Also, assume all trades are long for now.
     def make_trade(portfolio, security, transaction: Transaction):
+        shares = security.shares
+        new_securities = portfolio.securities
         if portfolio.contains(security):
             old_security = portfolio.get_security(security)
-            security.shares += old_security.shares
-            new_securities = portfolio.securities
+            shares += old_security.shares
             index = np.where(new_securities == old_security)
             new_securities = np.delete(new_securities, index, None)
-            new_securities = np.append(new_securities, security)
-        else:
-            new_securities = portfolio.securities
-            np.append(new_securities, security)
+        new_security = Security(security.ticker, shares, security.market, security.home_currency)
+        new_securities = np.append(new_securities, new_security)
 
         cash = Security('CASHX', portfolio.cash.shares - transaction.price, 'None', Currency.Dollars)
-        return Portfolio(cash, transaction.date, new_securities, dividends=portfolio.dividends)
+        return Portfolio(cash, transaction.date, new_securities, portfolio.transactions_history,
+                         portfolio.constraints, portfolio.dividends)
 
     @staticmethod
     def get_portfolio_after_splits(portfolio: Portfolio, start_date: datetime, end_date: datetime):
@@ -47,8 +47,10 @@ class PortfolioHelpers:
             if aggregate_splits != 0:
                 print(f'split for ticker: {stock.ticker} from {start_date} to {end_date} is: {aggregate_splits}')
                 new_securities = PortfolioHelpers.__add_split_stock(new_securities, stock, aggregate_splits)
+                create_new_portfolio = True
         if create_new_portfolio:
-            return Portfolio(portfolio.cash, end_date, new_securities, dividends=portfolio.dividends)
+            return Portfolio(portfolio.cash, end_date, new_securities, portfolio.transactions_history,
+                             portfolio.constraints, portfolio.dividends)
         else:
             return portfolio
 
@@ -64,7 +66,8 @@ class PortfolioHelpers:
             old_cash = portfolio.cash
             aggregate_cash = old_cash.shares + new_cash
             aggregate_cash = Security(old_cash.ticker, aggregate_cash, 'None', Currency.Dollars)
-            return Portfolio(aggregate_cash, end_date, portfolio.securities, dividends=new_cash)
+            return Portfolio(aggregate_cash, end_date, portfolio.securities, portfolio.transactions_history,
+                             portfolio.constraints, portfolio.dividends + new_cash)
         else:
             return portfolio
 
@@ -90,9 +93,7 @@ class PortfolioHelpers:
 
     @staticmethod
     def __add_split_stock(new_securities, stock, aggregate_splits):
-        split_stock = stock
-        split_stock.shares = split_stock.shares * aggregate_splits
+        split_stock = Security(stock.ticker, stock.shares * aggregate_splits, stock.market, stock.home_currency)
         index = np.where(new_securities == stock)
-        np.delete(new_securities, index, None)
-        np.append(new_securities, split_stock)
-        return new_securities
+        new_securities = np.delete(new_securities, index, None)
+        return np.append(new_securities, split_stock)
