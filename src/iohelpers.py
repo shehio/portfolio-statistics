@@ -1,13 +1,25 @@
 from .portfolio import Portfolio
 from .sector import Sector
 
+from pathlib import Path
+
 import csv
 import datetime
 import numpy as np
 import pandas
 
+ASSIGNMENTS_DIR = Path(__file__).resolve().parent.parent / 'assignments'
+STATEMENTS_DIR = ASSIGNMENTS_DIR / 'statements'  # The committed 2020 files. Nothing here writes to them.
+OUTPUT_DIR = ASSIGNMENTS_DIR / 'output'
+
 
 class IoHelpers:
+
+    @staticmethod
+    def open_output(file_name: str, mode='w'):
+        path = OUTPUT_DIR / file_name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return open(path, mode)
 
     @staticmethod
     def write_holdings(account_name: str, portfolio: Portfolio, date: datetime):
@@ -18,7 +30,7 @@ class IoHelpers:
             content += f'{security.ticker},{security.shares}\n'
         content += f'{portfolio.cash.ticker},{portfolio.cash.shares}'
 
-        csv_file = open(f'./statements/holdings/H-{account_name}-{date}.csv', 'w')
+        csv_file = IoHelpers.open_output(f'holdings/H-{account_name}-{date}.csv')
         csv_file.write(content)
         csv_file.close()
 
@@ -36,7 +48,7 @@ class IoHelpers:
             content += f'{account_name},{date},{deposit},{withdrawal},{dividend},' \
                        f'{fee},{transactional_cost},{value},{income_return},{price_return},{total_return}\n'
 
-        csv_file = open(f'./statements/accountsummeries/A-{account_name}-{dates[len(dates) - 1]}.csv', 'w')
+        csv_file = IoHelpers.open_output(f'accountsummeries/A-{account_name}-{dates[len(dates) - 1]}.csv')
         csv_file.write(content)
         csv_file.close()
 
@@ -48,13 +60,13 @@ class IoHelpers:
                 content += f'{date},{sector.id},{sector.name},' \
                            f'{weights_dict[sector] * 100},{returns_dict[sector] * 100}\n'
 
-        csv_file = open(f'./../statements/S-yassers-{week_endings[len(week_endings) - 1]}.csv', 'w')
+        csv_file = IoHelpers.open_output(f'S-yassers-{week_endings[len(week_endings) - 1]}.csv')
         csv_file.write(content)
         csv_file.close()
 
     @staticmethod
     def get_sector_dict_from_russel_holdings():
-        holdings = IoHelpers.read_csv('./../statements/H-R3000-2020-03-27.csv')
+        holdings = IoHelpers.read_csv(STATEMENTS_DIR / 'H-R3000-2020-03-27.csv')
         next(holdings)  # throwing the fields away.
         holdings_dict = {}
         sectors = {}
@@ -84,7 +96,7 @@ class IoHelpers:
 
     @staticmethod
     def get_stock_stats_from_russel():
-        csv = IoHelpers.read_csv('./../statements/H-R1000-chars-2019-05-31.csv')
+        csv = IoHelpers.read_csv(STATEMENTS_DIR / 'H-R1000-chars-2019-05-31.csv')
         next(csv)  # throwing the fields away.
         stats = {}
         for csv_line in csv:

@@ -84,6 +84,6 @@ transaction_costs = np.array([week0_transaction_cost, week1_transaction_cost])
 
 # Saving data
 
-collection = np.array([income_returns, price_returns, total_returns, new_portfolio,
-                       portfolio_values, transaction_costs, weekly_fees, dividends_collection])
+collection = [income_returns, price_returns, total_returns, new_portfolio,
+              portfolio_values, transaction_costs, weekly_fees, dividends_collection]
 Helpers.save_to_pickle(collection, 'pkls/a1.pkl')

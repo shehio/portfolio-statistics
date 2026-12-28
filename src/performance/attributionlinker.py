@@ -3,6 +3,7 @@ import numpy as np
 
 class AttributionLinker:
 
+    # Returns and attributions are decimals here (0.05 for 5%), unlike the percentages in AssetAttribution.
     @staticmethod  # A property could be allocation, selection, or interaction.
     def link_attributions(
             benchmark_returns: np.ndarray,

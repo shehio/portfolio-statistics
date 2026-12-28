@@ -85,11 +85,9 @@ Helpers.myprint([f'The pre-tax value of the portfolio: {assignment2_portfolio_va
 
 
 # Saving data
-output = open('pkls/a2.pkl', 'wb')
-
 week2_transaction_cost = 0
 transaction_costs = np.append(transaction_costs, week2_transaction_cost)
 
-collection = np.array([income_returns, price_returns, total_returns, new_portfolio,
-                       portfolio_values, transaction_costs, weekly_fees, dividends_collection])
+collection = [income_returns, price_returns, total_returns, new_portfolio,
+              portfolio_values, transaction_costs, weekly_fees, dividends_collection]
 Helpers.save_to_pickle(collection, 'pkls/a2.pkl')

@@ -16,7 +16,7 @@ current_tickers = ["AAPL", "ALK", "AMZN", "ADBE", "GOOG", "CSCO", "CIT", "DAL", 
 
 current_date = Helpers.assignment7_end_date
 
-income_returns, price_returns, total_returns, portfolio, _, _, _, _ = Helpers.load_vars_from_pickle('./../pkls/a7.pkl')
+income_returns, price_returns, total_returns, portfolio, _, _, _, _ = Helpers.load_vars_from_pickle('pkls/a7.pkl')
 
 portfolio_weights = portfolio.get_weights(current_date)
 current_securities = portfolio_weights.keys()
