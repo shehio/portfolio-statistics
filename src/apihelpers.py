@@ -34,12 +34,13 @@ class ApiHelpers:
     @staticmethod
     def get_range_splits(ticker: str, start_date: datetime, end_date: datetime) -> float:
         security = yf.Ticker(ticker)
-        return ApiHelpers.__extract_number_from_series_with_conditional_range(security.splits, start_date, end_date)
+        splits = ApiHelpers.__extract_range_from_series(security.splits, start_date, end_date)
+        return float(splits.prod()) if splits.size else 0  # 2:1 and then 3:1 is 6:1.
 
     @staticmethod
     def get_range_dividends(ticker: str, start_date: datetime, end_date: datetime) -> float:
         security = yf.Ticker(ticker)
-        return ApiHelpers.__extract_number_from_series_with_conditional_range(security.dividends, start_date, end_date)
+        return float(ApiHelpers.__extract_range_from_series(security.dividends, start_date, end_date).sum())
 
     @staticmethod
     def __get_price_common(ticker: str, date: datetime, field: str) -> float:
@@ -67,11 +68,11 @@ class ApiHelpers:
         return float(series_value.iloc[0])
 
     @staticmethod
-    def __extract_number_from_series_with_conditional_range(series, start_date, end_date):
+    def __extract_range_from_series(series, start_date, end_date):
+        # The start date is left out: it ends the previous range, so its events are already counted.
         data_frame = pd.DataFrame({'date': ApiHelpers.__normalize_dates(series.index), 'value': series.values})
-        mask = (data_frame['date'] >= start_date.__str__()) & (data_frame['date'] <= end_date.__str__())
-        data_frame = data_frame.loc[mask]['value']
-        return float(sum(data_frame))
+        mask = (data_frame['date'] > start_date.__str__()) & (data_frame['date'] <= end_date.__str__())
+        return data_frame.loc[mask]['value']
 
     @staticmethod
     def __normalize_dates(index):
