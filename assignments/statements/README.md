@@ -31,11 +31,23 @@ sits with the institution and does not travel to a public GitHub repository.
 
 ## Restoring Them Locally
 
-Drop the original files back into this directory. `.gitignore` now covers
-`H-R*.csv`, `S-R*.csv` and `valueshist_*.csv`, so they will not be committed
-again. The code that reads them is unchanged:
+The files are not available from this repository's current version. They came with
+the course assignments, so use your own course copies or data you are licensed to
+use. The assignment text gives https://www.ftserussell.com/products/russell-index-values
+as the source for historical Russell 3000 values.
 
-- `src/iohelpers.py` — `H-R3000-*`, `H-R1000-chars-*`
-- `assignments/assignment4/question2.py` — `H-R3000-*`, `S-R1000-*`
-- `assignments/assignment6/russelreturns.py` — `valueshist_*`
-- `calcSectorWeightsAndReturns.R` — `H-R3000-*`
+Put them in this directory under the same names. `.gitignore` covers `H-R*.csv`,
+`S-R*.csv` and `valueshist_*.csv`, so they will not be committed again.
+
+Without them, these scripts stop with `FileNotFoundError`. The rest of the library
+and the tests do not need them.
+
+| Script | File it needs |
+|---|---|
+| `assignments/assignment4/question2.py` | `H-R3000-2020-03-27.csv` |
+| `assignments/assignment6/russelreturns.py` | `valueshist_US3000_all.csv` |
+| `assignments/assignment6/lostdecade.py` | `valueshist_US3000_all.csv` |
+| `assignments/assignment7/q2benchmarking.py` | `H-R1000-chars-2019-05-31.csv` |
+
+`calcSectorWeightsAndReturns.R` reads `H-R3000-2020-03-27.csv` from `./Data/`
+instead. No script reads `S-R1000-2020-04-17.csv`.
